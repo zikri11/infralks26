@@ -13,7 +13,7 @@ resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
   enable_dns_support   = true
-  tags = { Name = var.vpc_name }
+  tags                 = { Name = var.vpc_name }
 }
 
 resource "aws_internet_gateway" "this" {
@@ -27,7 +27,8 @@ resource "aws_subnet" "public" {
   cidr_block              = var.public_subnet_cidrs[count.index]
   availability_zone       = var.availability_zones[count.index]
   map_public_ip_on_launch = true
-  tags = { Name = "lks-public-subnet-${count.index + 1}" }
+  tags                    = { Name = "lks-public-subnet-${replace(var.availability_zones[count.index], "us-east-", "")}" }
+
 }
 
 resource "aws_subnet" "private" {
@@ -35,7 +36,8 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.this.id
   cidr_block        = var.private_subnet_cidrs[count.index]
   availability_zone = var.availability_zones[count.index]
-  tags = { Name = "lks-private-subnet-${count.index + 1}" }
+  tags              = { Name = "lks-private-subnet-${replace(var.availability_zones[count.index], "us-east-", "")}" }
+
 }
 
 resource "aws_subnet" "isolated" {
@@ -43,7 +45,8 @@ resource "aws_subnet" "isolated" {
   vpc_id            = aws_vpc.this.id
   cidr_block        = var.isolated_subnet_cidrs[count.index]
   availability_zone = var.availability_zones[count.index]
-  tags = { Name = "lks-isolated-subnet-${count.index + 1}" }
+  tags              = { Name = "lks-isolated-subnet-${replace(var.availability_zones[count.index], "us-east-", "")}" }
+
 }
 
 resource "aws_eip" "nat" {
@@ -53,7 +56,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "this" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.private[0].id
+  subnet_id     = aws_subnet.public[0].id
   tags          = { Name = "lks-nat-gw" }
 }
 

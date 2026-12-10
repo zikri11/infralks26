@@ -30,7 +30,7 @@ resource "aws_db_parameter_group" "this" {
 
 resource "aws_db_subnet_group" "this" {
   name       = "lks-db-subnet-group"
-  subnet_ids = var.private_subnet_ids
+  subnet_ids = var.isolated_subnet_ids
   tags       = { Name = "lks-db-subnet-group" }
 
   lifecycle {
@@ -39,12 +39,12 @@ resource "aws_db_subnet_group" "this" {
 }
 
 resource "aws_db_instance" "this" {
-  identifier              = "lks-rds-postgres"
-  engine                  = "postgres"
-  engine_version          = "15"
-  instance_class          = var.db_instance_class
-  allocated_storage       = 20
-  storage_type            = "gp2"
+  identifier        = "lks-rds-postgres"
+  engine            = "postgres"
+  engine_version    = "15"
+  instance_class    = var.db_instance_class
+  allocated_storage = 20
+  storage_type      = "gp2"
 
   db_name  = var.db_name
   username = var.db_username

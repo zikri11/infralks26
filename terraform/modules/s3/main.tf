@@ -22,7 +22,7 @@ resource "aws_s3_bucket" "tfstate" {
 
 resource "aws_s3_bucket_versioning" "tfstate" {
   bucket = aws_s3_bucket.tfstate.id
-  versioning_configuration { status = "Suspended" }
+  versioning_configuration { status = "Enabled" }
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
@@ -31,7 +31,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
   rule {
     id     = "expire-old-deployments"
     status = "Enabled"
-
+    filter {}
     transition {
       days          = 30
       storage_class = "STANDARD_IA"
@@ -68,15 +68,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "assets" {
 
   rule {
     id     = "expire-old-assets"
-    status = "Disabled"
-
+    status = "Enabled"
+    filter {}
     transition {
       days          = 30
       storage_class = "STANDARD_IA"
     }
 
     expiration {
-      days = 90
+      days = 365
     }
 
     noncurrent_version_expiration {
